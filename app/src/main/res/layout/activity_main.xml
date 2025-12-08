@@ -16,7 +16,7 @@
 
         <Button android:id="@+id/btn_player" android:text="Player" android:layout_width="0dp" android:layout_columnWeight="1" android:textSize="14sp" />
         <Button android:id="@+id/btn_views" android:text="Views" android:layout_width="0dp" android:layout_columnWeight="1" android:textSize="14sp" />
-        <Button android:id="@+id/btn_location" android:text="Location" android:layout_width="0dp" android:layout_columnWeight="1" android:textSize="14sp" />
+        <Button android:id="@+id/btn_gps" android:text="Gps" android:layout_width="0dp" android:layout_columnWeight="1" android:textSize="14sp" />
         <Button android:id="@+id/btn_telephony" android:text="Telephony" android:layout_width="0dp" android:layout_columnWeight="1" android:textSize="14sp" />
 
         <Button android:id="@+id/btn_calculator" android:text="Calculator" android:layout_width="0dp" android:layout_columnWeight="1" android:textSize="14sp" />

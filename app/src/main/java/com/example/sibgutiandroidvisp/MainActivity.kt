@@ -13,10 +13,13 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_calculator).setOnClickListener {
             goToActivity(Calculator::class.java)
         }
-        /*findViewById<Button>(R.id.btn_player).setOnClickListener {
-            goToActivity(PlayerActivity::class.java)
+        findViewById<Button>(R.id.btn_player).setOnClickListener {
+            goToActivity(MediaPlayer::class.java)
         }
-        findViewById<Button>(R.id.btn_views).setOnClickListener {
+        findViewById<Button>(R.id.btn_gps).setOnClickListener {
+            goToActivity(GpsActivity::class.java)
+        }
+        /*findViewById<Button>(R.id.btn_views).setOnClickListener {
             goToActivity(ViewsActivity::class.java)
         }*/
     }

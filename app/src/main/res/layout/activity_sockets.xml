@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".socketsActivity">
+
+    <Button
+        android:id="@+id/btnStartZMQ"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="запустить zmq (андроид клиент и сервер)"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp" />
+
+    <Button
+        android:id="@+id/btnConnectToPC"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="запустить zmq (андроид клиент и ПК сервер)"
+        app:layout_constraintTop_toBottomOf="@+id/btnStartZMQ"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="8dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp" />
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:textStyle="bold"
+        android:text="ZMQ логи:"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnConnectToPC" /> <ScrollView
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:layout_margin="16dp"
+    android:padding="8dp"
+    android:background="@android:color/darker_gray"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@+id/tvTitle">
+
+    <TextView
+        android:id="@+id/tvSockets"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ZMQ логи появятся тут"
+        android:textColor="@android:color/black"
+        android:fontFamily="monospace"
+        tools:text="[сервер] отправлено\n[сервер] получено" />
+
+</ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

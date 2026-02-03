@@ -19,9 +19,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_gps).setOnClickListener {
             goToActivity(GpsActivity::class.java)
         }
-        /*findViewById<Button>(R.id.btn_views).setOnClickListener {
-            goToActivity(ViewsActivity::class.java)
-        }*/
+        findViewById<Button>(R.id.btn_sockets).setOnClickListener {
+            goToActivity(socketsActivity::class.java)
+        }
     }
 
     private fun goToActivity(activityClass: Class<*>) {

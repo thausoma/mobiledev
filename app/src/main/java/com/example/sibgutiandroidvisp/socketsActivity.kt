@@ -1,16 +1,27 @@
 package com.example.sibgutiandroidvisp
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.telephony.*
 import android.util.Log
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.sibgutiandroidvisp.R
+import org.json.JSONArray
+import org.json.JSONObject
 import org.zeromq.SocketType
 import org.zeromq.ZContext
 import org.zeromq.ZMQ
@@ -19,11 +30,11 @@ import kotlin.concurrent.thread
 class socketsActivity : AppCompatActivity() {
 
     private var log_tag : String = "MY_ZMQ_TAG"
-
     private lateinit var tvSockets: TextView
     private lateinit var btnStartZMQ: Button
     private lateinit var btnConnectToPC: Button
-    private var textString : String = ""
+    private lateinit var etIP: EditText
+    private lateinit var etPort: EditText
     private lateinit var handler: Handler
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,35 +50,171 @@ class socketsActivity : AppCompatActivity() {
         tvSockets = findViewById(R.id.tvSockets)
         btnStartZMQ = findViewById(R.id.btnStartZMQ)
         btnConnectToPC = findViewById(R.id.btnConnectToPC)
+        etIP = findViewById(R.id.etIP)
+        etPort = findViewById(R.id.etPort)
         handler = Handler(Looper.getMainLooper())
+
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ||
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.READ_PHONE_STATE,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ), 1)
+        }
 
         btnStartZMQ.setOnClickListener {
             btnStartZMQ.isEnabled = false
             btnConnectToPC.isEnabled = false
-            logToUI("Запускаю android zmq сервер и клиент...")
+            logToUI("внутренний тест...")
             startZMQCommunication()
         }
 
         btnConnectToPC.setOnClickListener {
+            val ip = etIP.text.toString().trim()
+            val port = etPort.text.toString().trim()
+
+            if (ip.isEmpty() || port.isEmpty()) {
+                logToUI("Ошибка: введите IP и Порт!")
+                return@setOnClickListener
+            }
+
+            val fullAddress = "tcp://$ip:$port"
             btnStartZMQ.isEnabled = false
             btnConnectToPC.isEnabled = false
-            logToUI("Запускаю андроид клиент на подключение к пк...")
-            thread { startPCClient() }
+            logToUI("отправление на $fullAddress...")
+            thread { startPCClient(fullAddress) }
         }
     }
 
     private fun logToUI(message: String) {
         Log.d(log_tag, message)
+        handler.post { tvSockets.append("\n$message") }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun getJsonLocation(): JSONObject {
+        val json = JSONObject()
+        val lm = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val location: Location? = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+            ?: lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+
+        json.put("Latitude", location?.latitude ?: 0.0)
+        json.put("Longitude", location?.longitude ?: 0.0)
+        json.put("Altitude", location?.altitude ?: 0.0)
+        json.put("Accuracy", location?.accuracy ?: 0.0)
+        json.put("CurrentTime", System.currentTimeMillis())
+        return json
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun getJsonTelephony(): JSONArray {
+        val jsonArray = JSONArray()
+        val tm = getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+        val allInfo = tm.allCellInfo ?: return jsonArray
+
+        for (info in allInfo) {
+            val cellJson = JSONObject()
+
+            if (info is CellInfoLte) {
+                cellJson.put("Type", "LTE")
+                val id = info.cellIdentity
+                val sig = info.cellSignalStrength
+                cellJson.put("Band", id.earfcn)
+                cellJson.put("CellIdentity", id.ci)
+                cellJson.put("EARFCN", id.earfcn)
+                cellJson.put("MCC", id.mccString)
+                cellJson.put("MNC", id.mncString)
+                cellJson.put("PCI", id.pci)
+                cellJson.put("TAC", id.tac)
+
+                cellJson.put("ASU_Level", sig.asuLevel)
+                cellJson.put("CQI", sig.cqi)
+                cellJson.put("RSRP", sig.rsrp)
+                cellJson.put("RSRQ", sig.rsrq)
+                cellJson.put("RSSI", sig.rssi)
+                cellJson.put("RSSNR", sig.rssnr)
+                cellJson.put("Timing_Advance", sig.timingAdvance)
+            }
+            else if (info is CellInfoGsm) {
+                cellJson.put("Type", "GSM")
+                val id = info.cellIdentity
+                val sig = info.cellSignalStrength
+                cellJson.put("CellIdentity", id.cid)
+                cellJson.put("BSIC", id.bsic)
+                cellJson.put("ARFCN", id.arfcn)
+                cellJson.put("LAC", id.lac)
+                cellJson.put("MCC", id.mccString)
+                cellJson.put("MNC", id.mncString)
+                cellJson.put("PSC", id.psc)
+
+                cellJson.put("Dbm", sig.dbm)
+                cellJson.put("RSSI", sig.asuLevel)
+                cellJson.put("Timing_Advance", sig.timingAdvance)
+            }
+            else if (Build.VERSION.SDK_INT >= 29 && info is CellInfoNr) {
+                cellJson.put("Type", "NR")
+                val id = info.cellIdentity as CellIdentityNr
+                val sig = info.cellSignalStrength as CellSignalStrengthNr
+                cellJson.put("Band", id.nrarfcn)
+                cellJson.put("NCI", id.nci)
+                cellJson.put("PCI", id.pci)
+                cellJson.put("Nrargcn", id.nrarfcn)
+                cellJson.put("TAC", id.tac)
+                cellJson.put("MCC", id.mccString)
+                cellJson.put("MNC", id.mncString)
+
+                cellJson.put("SS_RSRP", sig.ssRsrp)
+                cellJson.put("SS_RSRQ", sig.ssRsrq)
+                cellJson.put("SS_SINR", sig.ssSinr)
+            }
+            jsonArray.put(cellJson)
+        }
+        return jsonArray
+    }
+
+    fun startPCClient(address: String) {
+        ZContext().use { context ->
+            try {
+                val socket = context.createSocket(SocketType.REQ)
+                socket.receiveTimeOut = 5000
+                socket.connect(address)
+
+                for(i in 1..5){
+                    val mainPacket = JSONObject()
+                    mainPacket.put("Location", getJsonLocation())
+                    mainPacket.put("Cells", getJsonTelephony())
+                    mainPacket.put("Iteration", i)
+
+                    val jsonString = mainPacket.toString()
+                    socket.send(jsonString.toByteArray(ZMQ.CHARSET), 0)
+
+                    logToUI("[ПК] Отправлен пакет #$i")
+
+                    val reply = socket.recv(0)
+                    if (reply != null) {
+                        logToUI("[ПК] Ответ получен")
+                    } else {
+                        logToUI("[ПК] Таймаут (сервер не ответил)")
+                        break
+                    }
+                    Thread.sleep(2000)
+                }
+                socket.close()
+            } catch (e: Exception) {
+                logToUI("Ошибка клиента: ${e.message}")
+            }
+        }
+
         handler.post {
-            tvSockets.append("\n${message}")
+            btnStartZMQ.isEnabled = true
+            btnConnectToPC.isEnabled = true
         }
     }
 
     private fun startZMQCommunication() {
         thread { startServer() }
-
         Thread.sleep(500)
-
         thread { startClient() }
     }
 
@@ -76,30 +223,11 @@ class socketsActivity : AppCompatActivity() {
             try {
                 val socket = context.createSocket(SocketType.REP)
                 socket.bind("tcp://127.0.0.1:2222")
-                logToUI("[сервер] подключен к tcp://127.0.0.1:2222. Ждем клиент...")
-                var counter: Int = 0
-
                 while(!Thread.currentThread().isInterrupted){
-
                     val requestBytes = socket.recv(0) ?: break
-                    val request = String(requestBytes, ZMQ.CHARSET)
-                    counter++
-                    logToUI("[сервер] получен запрос [$counter]: $request")
-
-                    handler.postDelayed({
-                        tvSockets.text = tvSockets.text.toString() + "\nполученное от клиента сообщение = $counter"
-                    }, 0)
-
-                    Thread.sleep(1000)
-
-                    val response = "сообщение от zmq сервера!"
-                    socket.send(response.toByteArray(ZMQ.CHARSET), 0)
-                    logToUI("[сервер] Выслан ответ: $response")
+                    socket.send("OK".toByteArray(ZMQ.CHARSET), 0)
                 }
-                socket.close()
-            } catch (e: Exception) {
-                logToUI("[сервер] ошибка: ${e.message}")
-            }
+            } catch (e: Exception) { logToUI("Серверная ошибка: ${e.message}") }
         }
     }
 
@@ -108,67 +236,11 @@ class socketsActivity : AppCompatActivity() {
             try {
                 val socket = context.createSocket(SocketType.REQ)
                 socket.connect("tcp://127.0.0.1:2222")
-                logToUI("[клиент] Подключено tcp://127.0.0.1:2222. Высылаем реквесты...")
-
-                val request = "Hello from Android client!"
-                for(i in 1..3){
-                    socket.send(request.toByteArray(ZMQ.CHARSET), 0)
-                    logToUI("[клиент] Отправлено $i: $request")
-
-                    val reply = socket.recv(0) ?: break
-                    logToUI("[клиент] Получено $i: " + String(reply, ZMQ.CHARSET))
-                    Thread.sleep(500)
-                }
-                socket.close()
-            } catch (e: Exception) {
-                logToUI("[клиент] ERROR: ${e.message}")
-            }
+                socket.send("Test".toByteArray(ZMQ.CHARSET), 0)
+                socket.recv(0)
+                logToUI("Внутренний тест OK")
+            } catch (e: Exception) { logToUI("Клиентская ошибка: ${e.message}") }
         }
-
-        logToUI("[клиент] Внутренняя связь пройдена, включаем кнопки.")
-        handler.post {
-            btnStartZMQ.isEnabled = true
-            btnConnectToPC.isEnabled = true
-        }
-    }
-
-
-    fun startPCClient() {
-        val PC_SERVER_ADDRESS = "tcp://10.18.33.226:25565"
-        val MESSAGE_TO_SERVER = "Hello from Andorid!"
-
-        ZContext().use { context ->
-            try {
-                val socket = context.createSocket(SocketType.REQ)
-                socket.setReceiveTimeOut(5000)
-                socket.setSendTimeOut(5000)
-
-                socket.connect(PC_SERVER_ADDRESS)
-                logToUI("[пк клиент] подключено к $PC_SERVER_ADDRESS. отправляю сообщение...")
-
-                for(i in 1..5){
-                    socket.send(MESSAGE_TO_SERVER.toByteArray(ZMQ.CHARSET), 0)
-                    logToUI("[пк клиент] отправлено $i: $MESSAGE_TO_SERVER")
-
-                    val reply = socket.recv(0)
-
-                    if (reply != null) {
-                        val replyString = String(reply, ZMQ.CHARSET)
-                        logToUI("[пк клиент] получен ответ $i: $replyString")
-                    } else {
-                        logToUI("[пк клиент] ошибка: нет ответа от сервера (Timeout/Connection).")
-                        break
-                    }
-
-                    Thread.sleep(1000)
-                }
-                socket.close()
-            } catch (e: Exception) {
-                logToUI("[пк клиент] ошибка: ${e.message}. неправильный айпи или фаервол мешает :(!")
-            }
-        }
-
-        logToUI("[клиент] Общение окончено. Включаю кнопки")
         handler.post {
             btnStartZMQ.isEnabled = true
             btnConnectToPC.isEnabled = true

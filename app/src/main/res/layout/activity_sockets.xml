@@ -15,11 +15,10 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="8dp"
-        android:hint="IP"
+        android:hint="IP ПК"
         android:inputType="phone"
         android:text="192.168.0.0"
         app:layout_constraintEnd_toStartOf="@+id/etPort"
-        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -36,48 +35,39 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <Button
-        android:id="@+id/btnStartZMQ"
+        android:id="@+id/btnStreamRecord"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="запустить zmq (локально)"
-        app:layout_constraintTop_toBottomOf="@+id/etIP"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="16dp"
+        android:layout_height="60dp"
         android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp" />
-
-    <Button
-        android:id="@+id/btnConnectToPC"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="Передать телеметрию на ПК"
-        app:layout_constraintTop_toBottomOf="@+id/btnStartZMQ"
-        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="24dp"
+        android:layout_marginEnd="16dp"
+        android:backgroundTint="#D32F2F"
+        android:text="■"
+        android:textColor="@android:color/white"
+        android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="8dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/etIP" />
 
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="24dp"
         android:layout_marginEnd="16dp"
+        android:text="Статус передачи данных:"
         android:textStyle="bold"
-        android:text="ZMQ логи:"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnConnectToPC" />
+        app:layout_constraintTop_toBottomOf="@+id/btnStreamRecord" />
 
     <ScrollView
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_margin="16dp"
-        android:padding="8dp"
         android:background="@android:color/darker_gray"
+        android:padding="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -87,10 +77,10 @@
             android:id="@+id/tvSockets"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="ZMQ логи появятся тут"
-            android:textColor="@android:color/black"
             android:fontFamily="monospace"
-            tools:text="[сервер] отправлено\n[сервер] получено" />
+            android:text="Логи будут здесь..."
+            android:textColor="@android:color/black"
+            tools:text="12:00:01 - Пакет отправлен\n12:00:06 - Пакет отправлен" />
     </ScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
